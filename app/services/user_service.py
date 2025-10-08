@@ -1,7 +1,9 @@
 from app.schemas.user import UserCreate, UserInDB
-from app.security import get_password_hash
+from app.security import get_password_hash, verify_password
 from app.database import users_db
 from fastapi import HTTPException
+
+
 
 def create_user_service(user : UserCreate) -> UserInDB:
     if user.username in users_db:
@@ -14,3 +16,14 @@ def create_user_service(user : UserCreate) -> UserInDB:
     users_db[user.username] = user_in_db
 
     return user_in_db
+
+def authenticate_user(username : str , password: str):
+    user = users_db.get(username)
+
+    if not user:
+        return False
+    
+    if not verify_password(password, user.hashed_password):
+        return False
+    
+    return user

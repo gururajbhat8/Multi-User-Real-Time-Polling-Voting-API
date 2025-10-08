@@ -1,5 +1,6 @@
-fastapi
+fastapi==0.118.0
 uvicorn
-python-jose[cryptography]
-passlib[bcrypt]
-pydantic-settings
+python-jose[cryptography]==3.5.0
+passlib==1.7.4
+bcrypt==4.0.1
+pydantic-settings==2.11.0
