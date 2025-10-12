@@ -1,5 +1,5 @@
 from app.schemas.user import UserCreate, UserInDB
-from app.security import get_password_hash, verify_password
+from app.security import get_password_hash, verify_password, create_access_token
 from app.database import users_db
 from fastapi import HTTPException
 

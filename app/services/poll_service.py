@@ -1,6 +1,25 @@
+import uuid
 from fastapi import HTTPException
-from app.schemas.poll import PollUpdate
+from app.schemas.poll import PollCreate, PollUpdate, Poll, Option
 from app.database import polls_db, votes_db
+from app.websocket import manager
+
+
+def create_poll_service(poll_data: PollCreate, username: str) -> Poll:
+    poll_id = str(uuid.uuid4())
+
+    # Create Option models from the input data
+    options = [
+        Option(id=i, text=opt.text, votes=0) for i, opt in enumerate(poll_data.options)
+    ]
+
+    new_poll = Poll(
+        id=poll_id, question=poll_data.question, owner=username, options=options
+    )
+
+    polls_db[poll_id] = new_poll.dict()
+    return new_poll
+
 
 def get_poll_by_id_service(poll_id : str):
 
@@ -41,7 +60,7 @@ def update_poll_service(poll_id:str, poll_update: PollUpdate, username:str):
     return poll
 
 
-def vote_on_poll_service(poll_id: str, option_id: int, username: str):
+async def vote_on_poll_service(poll_id: str, option_id: int, username: str):
     
     poll = get_poll_by_id_service(poll_id)
 
@@ -71,5 +90,7 @@ def vote_on_poll_service(poll_id: str, option_id: int, username: str):
     votes_db[poll_id].add(username)
     
     polls_db[poll_id] = poll
+    
+    await manager.broadcast(poll)
     
     return poll

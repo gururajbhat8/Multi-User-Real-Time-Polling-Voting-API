@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from app.schemas.user import UserCreate, User
-from app.services.user_service import create_user_service
-from app.security import create_access_token
+from app.security import create_access_token, get_password_hash
 from fastapi.security import OAuth2PasswordRequestForm
 from app.services.user_service import create_user_service, authenticate_user
 
